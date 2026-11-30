@@ -580,11 +580,6 @@ dependencies = [
     { name = "markdown-it-py" },
 ]
 
-[package.optional-dependencies]
-dev = [
-    { name = "pytest" },
-]
-
 [package.dev-dependencies]
 dev = [
     { name = "invoke" },
@@ -603,9 +598,7 @@ release = [
 requires-dist = [
     { name = "beancount", specifier = ">=3.2" },
     { name = "markdown-it-py", specifier = ">=3" },
-    { name = "pytest", marker = "extra == 'dev'" },
 ]
-provides-extras = ["dev"]
 
 [package.metadata.requires-dev]
 dev = [
