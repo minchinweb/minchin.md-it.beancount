@@ -31,5 +31,7 @@ def test_other_fences_and_markdown_are_untouched():
 
 
 def test_register_inside_a_list_item_still_renders():
-    html = _md().render(f"- item\n\n  ```beancount\n  {BLOCK.replace(chr(10), chr(10) + '  ')}\n  ```\n")
+    html = _md().render(
+        f"- item\n\n  ```beancount\n  {BLOCK.replace(chr(10), chr(10) + '  ')}\n  ```\n"
+    )
     assert '<div class="bc-block">' in html

@@ -102,7 +102,9 @@ def _to_transaction(txn: data.Transaction, line: int) -> Transaction:
     postings = []
     for posting in txn.postings:
         units, currency = _amount_parts(posting.units)
-        postings.append(Posting(account=posting.account, units=units, currency=currency))
+        postings.append(
+            Posting(account=posting.account, units=units, currency=currency)
+        )
     return Transaction(
         date=txn.date.isoformat(),
         flag=txn.flag or "",

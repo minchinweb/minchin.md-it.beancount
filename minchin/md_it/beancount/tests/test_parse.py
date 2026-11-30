@@ -20,7 +20,11 @@ def test_parses_two_transactions():
 
 def test_keeps_written_amount_text():
     first = parse_block(PARIS).transactions[0]
-    assert (first.postings[0].account, first.postings[0].units, first.postings[0].currency) == (
+    assert (
+        first.postings[0].account,
+        first.postings[0].units,
+        first.postings[0].currency,
+    ) == (
         "Liabilities:CreditCard:MyBank",
         "-200",
         "EUR",

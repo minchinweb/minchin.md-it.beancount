@@ -13,7 +13,13 @@ from dataclasses import dataclass
 
 from .parse import ParsedBlock, Posting, Transaction
 
-__all__ = ["Register", "break_account", "group_registers", "register_currency", "render_register"]
+__all__ = [
+    "Register",
+    "break_account",
+    "group_registers",
+    "register_currency",
+    "render_register",
+]
 
 COLUMNS = ("Date", "Payee", "Account", "Memo", "Debit", "*", "Credit", "Balance")
 RIGHT_ALIGNED = frozenset({"Debit", "Credit", "Balance"})
@@ -73,13 +79,17 @@ def group_registers(transactions: list[Transaction]) -> list[Register]:
         best = 0
         for candidate, count in counts.items():
             beats_on_tie = (
-                count == best and _is_balance_sheet(candidate) and not _is_balance_sheet(account)
+                count == best
+                and _is_balance_sheet(candidate)
+                and not _is_balance_sheet(account)
             )
             if count > best or beats_on_tie:
                 account = candidate
                 best = count
 
-        group = [txn for txn in remaining if any(p.account == account for p in txn.postings)]
+        group = [
+            txn for txn in remaining if any(p.account == account for p in txn.postings)
+        ]
         grouped_ids = {id(txn) for txn in group}
         registers.append(Register(account=account, transactions=group))
         remaining = [txn for txn in remaining if id(txn) not in grouped_ids]
@@ -102,7 +112,9 @@ def register_currency(register: Register) -> str | None:
     return next(iter(currencies)) if len(currencies) == 1 else None
 
 
-def _transaction_rows(txn: Transaction, account: str | None) -> list[tuple[Posting | None, str]]:
+def _transaction_rows(
+    txn: Transaction, account: str | None
+) -> list[tuple[Posting | None, str]]:
     """Rows of one transaction: the register account's posting first, then the others."""
     if account is None:
         if not txn.postings:
@@ -152,14 +164,20 @@ def _draw_register(register: Register) -> str:
     parts = ['<div class="bc-block">']
     if account is not None or currency is not None:
         parts.append('<div class="bc-title">')
-        parts.append(f'<span class="bc-title-account">{html.escape(account or "")}</span>')
-        parts.append(f'<span class="bc-title-currency">{html.escape(currency or "")}</span>')
+        parts.append(
+            f'<span class="bc-title-account">{html.escape(account or "")}</span>'
+        )
+        parts.append(
+            f'<span class="bc-title-currency">{html.escape(currency or "")}</span>'
+        )
         parts.append("</div>")
 
     parts.append('<table class="bc-register"><thead><tr>')
     for name in COLUMNS:
         numeric = " bc-num" if name in RIGHT_ALIGNED else ""
-        parts.append(f'<th class="{COLUMN_CLASS[name]}{numeric}">{html.escape(name)}</th>')
+        parts.append(
+            f'<th class="{COLUMN_CLASS[name]}{numeric}">{html.escape(name)}</th>'
+        )
     parts.append("</tr></thead><tbody>")
 
     for txn in register.transactions:
@@ -197,7 +215,9 @@ def render_register(parsed: ParsedBlock) -> str:
     in the Account column. The Balance column is present but left empty until
     balances are computed.
     """
-    parts = [_draw_register(register) for register in group_registers(parsed.transactions)]
+    parts = [
+        _draw_register(register) for register in group_registers(parsed.transactions)
+    ]
 
     if parsed.unparsed:
         parts.append('<div class="bc-error"><div>Not shown in the register:</div>')

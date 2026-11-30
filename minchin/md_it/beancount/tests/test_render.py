@@ -1,5 +1,10 @@
 from minchin.md_it.beancount.parse import parse_block
-from minchin.md_it.beancount.render import break_account, group_registers, register_currency, render_register
+from minchin.md_it.beancount.render import (
+    break_account,
+    group_registers,
+    register_currency,
+    render_register,
+)
 
 PARIS = """2024-09-26 * "Airbnb Payments" "Paris Trip" #ParisTrip
   Liabilities:CreditCard:MyBank                    -200 EUR
@@ -12,7 +17,10 @@ PARIS = """2024-09-26 * "Airbnb Payments" "Paris Trip" #ParisTrip
 
 def test_paris_sample_makes_two_registers():
     registers = group_registers(parse_block(PARIS).transactions)
-    assert [r.account for r in registers] == ["Liabilities:CreditCard:MyBank", "Assets:PocketCash:EUR"]
+    assert [r.account for r in registers] == [
+        "Liabilities:CreditCard:MyBank",
+        "Assets:PocketCash:EUR",
+    ]
 
 
 def test_tie_prefers_balance_sheet_account():
@@ -47,10 +55,15 @@ def test_register_currency_is_shared_currency_or_none():
 
 
 def test_negative_is_debit_and_positive_is_credit():
-    html = render_register(parse_block("""2024-01-01 * "Pay" "Salary"
+    html = render_register(
+        parse_block("""2024-01-01 * "Pay" "Salary"
   Assets:Cash:CAD  500 CAD
-  Income:Work"""))
-    assert '<td class="bc-num bc-col-debit"></td><td class="bc-col-flag" rowspan="1">*</td>' in html
+  Income:Work""")
+    )
+    assert (
+        '<td class="bc-num bc-col-debit"></td><td class="bc-col-flag" rowspan="1">*</td>'
+        in html
+    )
     assert '<td class="bc-num bc-col-credit">500</td>' in html
 
 
