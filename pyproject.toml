@@ -1,48 +1,88 @@
 [build-system]
-requires = ["setuptools"]
+# v77 needed for SPDX `license` expressions (PEP 639)
+requires = ["setuptools >= 77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "minchin.md-it.beancount"
 description = "Beancount fenced blocks as registers, for Markdown-It-Py"
 dynamic = ["version", "readme"]
+authors = [{ name = "William Minchin", email = "w_minchin@hotmail.com" }]
+maintainers = [{ name = "William Minchin", email = "w_minchin@hotmail.com" }]
+# Set deliberately: as old as practical, but test on the newest Python.
 requires-python = ">=3.11"
-authors = [
-    {name = "William Minchin", email = "w_minchin@hotmail.com"},
-]
-maintainers = [
-    {name = "William Minchin", email = "w_minchin@hotmail.com"},
-]
 keywords = ["beancount", "commonmark", "markdown", "plugin", "register"]
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICEN[CS]E*"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
-    "Environment :: Plugins",
-    "Intended Audience :: End Users/Desktop",
-    "Operating System :: OS Independent",
-    "Topic :: Text Processing :: Markup :: Markdown",
-    "Topic :: Office/Business :: Financial :: Accounting",
+  # having an unknown classifier should keep PyPI from accepting the
+  # package as an upload
+  # 'Private :: Do Not Upload',
+  # 'Development Status :: 1 - Planning',
+  # 'Development Status :: 2 - Pre-Alpha',
+  'Development Status :: 3 - Alpha',
+  # 'Development Status :: 4 - Beta',
+  # 'Development Status :: 5 - Production/Stable',
+  # 'Development Status :: 6 - Mature',
+  # 'Development Status :: 7 - Inactive',
+  "Programming Language :: Python :: 3",
+  # "Programming Language :: Python :: 3.9",
+  # "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Programming Language :: Python :: 3 :: Only",
+  "Environment :: Plugins",
+  "Intended Audience :: End Users/Desktop",
+  "Operating System :: OS Independent",
+  "Topic :: Text Processing :: Markup :: Markdown",
+  "Topic :: Office/Business :: Financial :: Accounting",
+  # full list at https://pypi.org/classifiers/
 ]
+# Direct (top-level) requirements only, with a minimum version (and a comment
+# for *why* when it is a security or compatibility minimum). Exact versions of
+# everything, direct and indirect, live in `uv.lock`.
 dependencies = [
-    "beancount>=3.2",
-    "markdown-it-py>=3",
+  "beancount >= 3.2",
+  "markdown-it-py >= 3",
 ]
 
 [project.optional-dependencies]
+# Extras are for *users* of the package (`pip install pkg[extra]`).
+# Tooling for working on the package goes in [dependency-groups].
 dev = ["pytest"]
 
 [project.urls]
 "Bug Tracker" = "https://github.com/MinchinWeb/minchin.md-it.beancount/issues"
 Repository = "https://github.com/MinchinWeb/minchin.md-it.beancount"
-Changelog = "https://github.com/MinchinWeb/minchin.md-it.beancount/blob/main/CHANGELOG.rst"
-
-[tool.setuptools.dynamic]
-version = {attr = "minchin.md_it.beancount.__version__"}
-readme = {file = ["README.rst"], content-type = "text/x-rst"}
+Changelog = "https://github.com/MinchinWeb/minchin.md-it.beancount/blob/master/CHANGELOG.rst"
+# Documentation =
+# "Release Notes" =
 
 [tool.setuptools.packages.find]
+# flat layout; tests live in the package (`minchin/<name>/tests/`).
+# `minchin` is an implicit (PEP 420) namespace package, so it has NO
+# `__init__.py`
 include = ["minchin*"]
-exclude = ["tests"]
+exclude = [
+  # top-level only; `minchin.<name>.tests` ships with the package
+  "build",
+  "dist",
+  "docs",
+  "env",
+  "test",
+  "tests",
+]
+
+[tool.setuptools.dynamic]
+# this has to be the place the version is located via static analysis, i.e.
+# a plain `__version__ = "x.y.z"` with no imports needed to compute it
+version = { attr = "minchin.md_it.beancount.__version__" }
+readme = { file = ["README.rst"], content-type = "text/x-rst" }
 
 [tool.pytest.ini_options]
+addopts = ["--import-mode=importlib"]
+# tests ship inside the package: minchin/<name>/tests/
 testpaths = ["minchin"]
