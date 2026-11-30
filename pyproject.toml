@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "minchin.md-it.beancount"
 version = "0.1.0.dev1"
 description = "Beancount fenced blocks as registers, for Markdown-It-Py"
-readme = "README.md"
+dynamic = ["readme"]
 requires-python = ">=3.11"
 authors = [
     {name = "William Minchin", email = "w_minchin@hotmail.com"},
@@ -33,9 +33,12 @@ dependencies = [
 dev = ["pytest"]
 
 [project.urls]
-Bug Tracker = "https://github.com/MinchinWeb/minchin.md-it.beancount/issues"
+"Bug Tracker" = "https://github.com/MinchinWeb/minchin.md-it.beancount/issues"
 Repository = "https://github.com/MinchinWeb/minchin.md-it.beancount"
 Changelog = "https://github.com/MinchinWeb/minchin.md-it.beancount/blob/main/CHANGELOG.rst"
+
+[tool.setuptools.dynamic]
+readme = {file = ["README.rst"], content-type = "text/x-rst"}
 
 [tool.setuptools.packages.find]
 include = ["minchin*"]
