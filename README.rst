@@ -56,4 +56,4 @@ Limits
 Licence
 -------
 
-MIT. See ``LICENSE``.
+MIT. See ``LICENSE.txt``.
