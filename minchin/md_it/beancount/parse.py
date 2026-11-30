@@ -1,3 +1,4 @@
+# Copyright (c) 2026 William Minchin
 """
 Parses the body of a ``beancount`` / ``bean`` fenced block into transactions.
 
@@ -66,7 +67,8 @@ class _Entry:
 
 
 def _split_entries(lines: list[str]) -> list[_Entry]:
-    """Groups body lines into entries. Blank and ``;`` comment lines end an entry without starting one."""
+    """Groups body lines into entries. Blank and ``;`` comment lines end an
+    entry without starting one."""
     entries: list[_Entry] = []
     current: _Entry | None = None
     for index, raw in enumerate(lines):
@@ -75,7 +77,8 @@ def _split_entries(lines: list[str]) -> list[_Entry]:
             current = None
             continue
         if line.lstrip().startswith(";"):
-            # An indented comment belongs to the entry above it; a column-0 one ends that entry.
+            # An indented comment belongs to the entry above it; a column-0 one
+            # ends that entry.
             if current is not None and line[:1].isspace():
                 current.lines.append(line)
             else:
@@ -134,7 +137,8 @@ def _load_entry(text: str) -> tuple[list, str | None]:
 
 
 def parse_block(body: str) -> ParsedBlock:
-    """Parses a fenced block's body into transactions, and notes what could not be shown."""
+    """Parses a fenced block's body into transactions, and notes what could not
+    be shown."""
     result = ParsedBlock()
     for entry in _split_entries(body.split("\n")):
         directives, reason = _load_entry("\n".join(entry.lines))
@@ -147,6 +151,7 @@ def parse_block(body: str) -> ParsedBlock:
             if isinstance(directive, data.Transaction):
                 result.transactions.append(_to_transaction(directive, entry.line))
             else:
-                # Other directives (open, close, balance, ...) are not shown in the register.
+                # Other directives (open, close, balance, ...) are not shown in the
+                # register.
                 result.unparsed.append(Unparsed(entry.line, entry.lines[0]))
     return result

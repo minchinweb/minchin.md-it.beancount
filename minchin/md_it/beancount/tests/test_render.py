@@ -1,3 +1,6 @@
+# Copyright (c) 2026 William Minchin
+from __future__ import annotations
+
 from minchin.md_it.beancount.parse import parse_block
 from minchin.md_it.beancount.render import (
     break_account,
@@ -61,8 +64,8 @@ def test_negative_is_debit_and_positive_is_credit():
   Income:Work""")
     )
     assert (
-        '<td class="bc-num bc-col-debit"></td><td class="bc-col-flag" rowspan="1">*</td>'
-        in html
+        '<td class="bc-num bc-col-debit"></td>'
+        '<td class="bc-col-flag" rowspan="1">*</td>' in html
     )
     assert '<td class="bc-num bc-col-credit">500</td>' in html
 
@@ -78,7 +81,7 @@ def test_debit_shows_absolute_value_when_title_has_currency():
 
 
 def test_break_account_adds_zero_width_space_after_each_colon():
-    assert break_account("Expenses:Travel:Food") == "Expenses:​Travel:​Food"
+    assert break_account("Expenses:Travel:Food") == "Expenses:\u200bTravel:\u200bFood"
 
 
 def test_text_is_escaped():

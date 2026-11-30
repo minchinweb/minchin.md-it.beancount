@@ -1,3 +1,4 @@
+# Copyright (c) 2026 William Minchin
 """
 Markdown-It plugin that draws ``beancount`` / ``bean`` fenced blocks as registers.
 

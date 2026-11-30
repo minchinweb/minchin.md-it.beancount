@@ -1,3 +1,6 @@
+# Copyright (c) 2026 William Minchin
+from __future__ import annotations
+
 from minchin.md_it.beancount.parse import parse_block
 
 PARIS = """2024-09-26 * "Airbnb Payments" "Paris Trip" #ParisTrip

@@ -1,3 +1,4 @@
+# Copyright (c) 2026 William Minchin
 """
 Draws parsed transactions as checkbook-style registers, as HTML.
 
@@ -7,9 +8,9 @@ the same stylesheet rules apply. See ``sample/beancount-register.css``.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 import html
 import re
-from dataclasses import dataclass
 
 from .parse import ParsedBlock, Posting, Transaction
 
@@ -40,7 +41,8 @@ _BALANCE_SHEET = re.compile(r"^(Assets|Liabilities)(:|$)")
 
 @dataclass
 class Register:
-    """One register: the transactions that share an account, drawn from that account's side."""
+    """One register: the transactions that share an account, drawn from that
+    account's side."""
 
     # The account this register is for; None only for a transaction with no postings.
     account: str | None
@@ -69,7 +71,8 @@ def group_registers(transactions: list[Transaction]) -> list[Register]:
             remaining = rest
             continue
 
-        # dict keeps insertion order, so the first account to reach the top count wins a tie.
+        # dict keeps insertion order, so the first account to reach the top count
+        # wins a tie.
         counts: dict[str, int] = {}
         for txn in remaining:
             for account in dict.fromkeys(p.account for p in txn.postings):
@@ -115,7 +118,8 @@ def register_currency(register: Register) -> str | None:
 def _transaction_rows(
     txn: Transaction, account: str | None
 ) -> list[tuple[Posting | None, str]]:
-    """Rows of one transaction: the register account's posting first, then the others."""
+    """Rows of one transaction: the register account's posting first, then the
+    others."""
     if account is None:
         if not txn.postings:
             return [(None, "")]
@@ -196,7 +200,8 @@ def _draw_register(register: Register) -> str:
             debit, credit = _debit_credit(posting, currency)
             parts.append(_cell(debit, f"bc-num {COLUMN_CLASS['Debit']}"))
             if i == 0:
-                # The flag sits between Debit and Credit, so it is spanned here and skipped by the rows below.
+                # The flag sits between Debit and Credit, so it is spanned here and
+                # skipped by the rows below.
                 parts.append(_cell(txn.flag, COLUMN_CLASS["*"], span))
             parts.append(_cell(credit, f"bc-num {COLUMN_CLASS['Credit']}"))
             # Balance: deferred. Empty for now.

@@ -1,5 +1,7 @@
 """Beancount register plugin, for Markdown-It (CommonMark via markdown-it-py)."""
 
+from __future__ import annotations
+
 from .plugin import beancount_plugin
 
 __all__ = ("beancount_plugin",)

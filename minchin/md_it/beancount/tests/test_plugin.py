@@ -1,3 +1,6 @@
+# Copyright (c) 2026 William Minchin
+from __future__ import annotations
+
 from markdown_it import MarkdownIt
 
 from minchin.md_it.beancount import beancount_plugin
