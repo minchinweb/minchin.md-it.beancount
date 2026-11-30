@@ -33,7 +33,9 @@ dependencies = [
 dev = ["pytest"]
 
 [project.urls]
-Repository = "https://github.com/MinchinWeb/obsidian-beancount-register"
+Bug Tracker = "https://github.com/MinchinWeb/minchin.md-it.beancount/issues"
+Repository = "https://github.com/MinchinWeb/minchin.md-it.beancount"
+Changelog = "https://github.com/MinchinWeb/minchin.md-it.beancount/blob/main/CHANGELOG.rst"
 
 [tool.setuptools.packages.find]
 include = ["minchin*"]
