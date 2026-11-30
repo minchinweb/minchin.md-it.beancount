@@ -45,4 +45,4 @@ include = ["minchin*"]
 exclude = ["tests"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["minchin"]
