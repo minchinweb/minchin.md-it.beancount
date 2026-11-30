@@ -1,0 +1,11 @@
+releaser:
+    module_name: minchin.md_it.beancount
+    pypi_name: minchin.md-it.beancount
+    here: .
+    docs: none
+    test: none
+    source: minchin
+    changelog: CHANGELOG.rst
+    version: minchin/md_it/beancount/__init__.py
+    test_command: none
+    version_bump: none
