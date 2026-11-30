@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "minchin.md-it.beancount"
+version = "0.1.0.dev1"
+description = "Beancount fenced blocks as registers, for Markdown-It-Py"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+    {name = "William Minchin", email = "w_minchin@hotmail.com"},
+]
+maintainers = [
+    {name = "William Minchin", email = "w_minchin@hotmail.com"},
+]
+keywords = ["beancount", "commonmark", "markdown", "plugin", "register"]
+license = {text = "MIT"}
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Plugins",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: OS Independent",
+    "Topic :: Text Processing :: Markup :: Markdown",
+    "Topic :: Office/Business :: Financial :: Accounting",
+]
+dependencies = [
+    "beancount>=3.2",
+    "markdown-it-py>=3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.urls]
+Repository = "https://github.com/MinchinWeb/obsidian-beancount-register"
+
+[tool.setuptools.packages.find]
+include = ["minchin*"]
+exclude = ["tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
