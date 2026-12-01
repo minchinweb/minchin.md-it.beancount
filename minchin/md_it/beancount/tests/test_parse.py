@@ -65,6 +65,24 @@ def test_one_broken_entry_does_not_hide_the_others():
     assert [u.line for u in parsed.unparsed] == [0]
 
 
+def test_posting_comment_is_its_note():
+    body = """2026-01-01 * "" "Sample trip"
+  Assets:Odometer  -1,000 KM  ; start reading
+  Assets:Odometer      14 KM
+  Equity:Odometer"""
+    postings = parse_block(body).transactions[0].postings
+    assert [p.note for p in postings] == ["start reading", None, None]
+
+
+def test_posting_metadata_and_flagged_posting_are_not_notes():
+    body = """2026-01-01 * "x"
+  * Assets:Cash  -5 USD  ; cash out
+    purpose: "lunch"
+  Expenses:Food"""
+    postings = parse_block(body).transactions[0].postings
+    assert [p.note for p in postings] == ["cash out", None]
+
+
 def test_comment_and_blank_lines_are_ignored():
     body = """; a comment
 2024-01-01 * "Shop" "Milk"

@@ -14,6 +14,7 @@ what Beancount itself would report.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import re
 
 from beancount import loader
 from beancount.core import data
@@ -29,6 +30,8 @@ class Posting:
     # Amount as written (e.g. "-200.00"), or None when Beancount cannot infer it.
     units: str | None
     currency: str | None
+    # The ``;`` comment at the end of the posting's line; None when there is none.
+    note: str | None = None
 
 
 @dataclass(frozen=True)
@@ -94,6 +97,27 @@ def _split_entries(lines: list[str]) -> list[_Entry]:
     return entries
 
 
+# An indented line that starts an account, optionally after a ``*`` or ``!`` flag.
+# Posting metadata starts lowercase, so it does not match.
+_POSTING_LINE = re.compile(r"^\s+(?:[*!]\s+)?[A-Z]")
+
+
+def _posting_notes(lines: list[str], posting_count: int) -> list[str | None] | None:
+    """
+    The ``;`` comment on each posting line of an entry, in order. None when the
+    posting lines do not match the parsed postings one for one, so no note is
+    ever attached to the wrong posting.
+    """
+    notes: list[str | None] = []
+    for line in lines[1:]:
+        if not _POSTING_LINE.match(line):
+            continue
+        at = line.find(";")
+        note = line[at + 1 :].strip() if at != -1 else ""
+        notes.append(note or None)
+    return notes if len(notes) == posting_count else None
+
+
 def _amount_parts(units) -> tuple[str | None, str | None]:
     if units is MISSING or units is None or units.number is None:
         return None, None
@@ -101,12 +125,19 @@ def _amount_parts(units) -> tuple[str | None, str | None]:
     return format(units.number, "f"), units.currency
 
 
-def _to_transaction(txn: data.Transaction, line: int) -> Transaction:
+def _to_transaction(
+    txn: data.Transaction, line: int, notes: list[str | None] | None
+) -> Transaction:
     postings = []
-    for posting in txn.postings:
+    for i, posting in enumerate(txn.postings):
         units, currency = _amount_parts(posting.units)
         postings.append(
-            Posting(account=posting.account, units=units, currency=currency)
+            Posting(
+                account=posting.account,
+                units=units,
+                currency=currency,
+                note=notes[i] if notes is not None else None,
+            )
         )
     return Transaction(
         date=txn.date.isoformat(),
@@ -149,7 +180,10 @@ def parse_block(body: str) -> ParsedBlock:
             continue
         for directive in directives:
             if isinstance(directive, data.Transaction):
-                result.transactions.append(_to_transaction(directive, entry.line))
+                notes = _posting_notes(entry.lines, len(directive.postings))
+                result.transactions.append(
+                    _to_transaction(directive, entry.line, notes)
+                )
             else:
                 # Other directives (open, close, balance, ...) are not shown in the
                 # register.

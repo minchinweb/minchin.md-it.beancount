@@ -118,17 +118,28 @@ def register_currency(register: Register) -> str | None:
 def _transaction_rows(
     txn: Transaction, account: str | None
 ) -> list[tuple[Posting | None, str]]:
-    """Rows of one transaction: the register account's posting first, then the
-    others."""
+    """
+    Rows of one transaction. Each posting on the register account gets its own
+    row with its amount. When there is one other account, it is shown on every
+    row; otherwise the other accounts are paired with the rows in order, and any
+    row left without one has no counterpart.
+    """
     if account is None:
         if not txn.postings:
             return [(None, "")]
         return [(posting, posting.account) for posting in txn.postings]
-    own = next((p for p in txn.postings if p.account == account), None)
-    others = [p for p in txn.postings if p is not own]
-    if not others:
-        return [(own, "")]
-    return [(own if i == 0 else None, other.account) for i, other in enumerate(others)]
+    own = [p for p in txn.postings if p.account == account]
+    others = [p for p in txn.postings if p.account != account]
+    count = max(len(own), len(others), 1)
+    return [
+        (
+            own[i] if i < len(own) else None,
+            others[0].account
+            if len(others) == 1
+            else (others[i].account if i < len(others) else ""),
+        )
+        for i in range(count)
+    ]
 
 
 def break_account(account: str) -> str:
@@ -187,13 +198,26 @@ def _draw_register(register: Register) -> str:
     for txn in register.transactions:
         rows = _transaction_rows(txn, account)
         span = len(rows)
+        # Counterpart notes have no row of their own, so they go in the footer.
+        counterpart_notes = (
+            []
+            if account is None
+            else [p for p in txn.postings if p.account != account and p.note]
+        )
+        # With notes: row notes go in the Memo cell, and the narration in the footer.
+        per_line = bool(counterpart_notes) or any(
+            posting is not None and posting.note for posting, _ in rows
+        )
         for i, (posting, counterpart) in enumerate(rows):
             parts.append('<tr class="bc-txn-start">' if i == 0 else "<tr>")
             if i == 0:
                 parts.append(_cell(txn.date, COLUMN_CLASS["Date"], span))
                 parts.append(_cell(txn.payee or "", COLUMN_CLASS["Payee"], span))
             parts.append(_cell(break_account(counterpart), COLUMN_CLASS["Account"]))
-            if i == 0:
+            if per_line:
+                note = posting.note if posting is not None and posting.note else ""
+                parts.append(_cell(note, COLUMN_CLASS["Memo"]))
+            elif i == 0:
                 # The memo is the transaction's narration, spanned like the payee.
                 parts.append(_cell(txn.narration, COLUMN_CLASS["Memo"], span))
 
@@ -207,6 +231,18 @@ def _draw_register(register: Register) -> str:
             # Balance: deferred. Empty for now.
             parts.append(_cell("", f"bc-num bc-empty {COLUMN_CLASS['Balance']}"))
             parts.append("</tr>")
+        if per_line:
+            # Footer rows sit under the transaction's rows and span the whole table:
+            # the narration, then each counterpart note.
+            footer_texts = [
+                *([txn.narration] if txn.narration != "" else []),
+                *(f"{p.account}: {p.note}" for p in counterpart_notes),
+            ]
+            for text in footer_texts:
+                parts.append(
+                    f'<tr class="bc-txn-footer"><td class="{COLUMN_CLASS["Memo"]}" '
+                    f'colspan="{len(COLUMNS)}">{html.escape(text)}</td></tr>'
+                )
 
     parts.append("</tbody></table></div>")
     return "".join(parts)

@@ -80,6 +80,65 @@ def test_debit_shows_absolute_value_when_title_has_currency():
     assert '<td class="bc-num bc-col-debit">5</td>' in html
 
 
+def test_each_posting_on_the_register_account_gets_its_own_row_and_amount():
+    body = """2026-01-01 * "" "Sample trip"
+  Assets:Vehicle:Odometer  -1,000 KM
+  Assets:Vehicle:Odometer   1,012 KM
+  Assets:Vehicle:Odometer      14 KM
+  Equity:Odometer"""
+    html = render_register(parse_block(body))
+    assert html.count("<tr") == 4  # header row plus three transaction rows
+    assert '<td class="bc-num bc-col-debit">1000</td>' in html
+    assert '<td class="bc-num bc-col-credit">1012</td>' in html
+    assert '<td class="bc-num bc-col-credit">14</td>' in html
+    assert html.count(break_account("Equity:Odometer")) == 3
+
+
+def test_single_counterpart_is_shown_on_every_row():
+    body = """2026-01-01 * "" "Split"
+  Assets:Cash:CAD  -10 CAD
+  Assets:Cash:CAD  -5 CAD
+  Expenses:Food"""
+    html = render_register(parse_block(body))
+    assert html.count(break_account("Expenses:Food")) == 2
+
+
+def test_posting_notes_fill_the_memo_and_narration_moves_to_a_footer():
+    body = """2026-01-01 * "" "Sample trip"
+  Assets:Vehicle:Odometer  -1,000 KM  ; start reading
+  Assets:Vehicle:Odometer   1,012 KM
+  Assets:Vehicle:Odometer      14 KM  ; assumed return distance
+  Equity:Odometer"""
+    html = render_register(parse_block(body))
+    assert '<td class="bc-col-memo">start reading</td>' in html
+    assert '<td class="bc-col-memo">assumed return distance</td>' in html
+    assert (
+        '<tr class="bc-txn-footer"><td class="bc-col-memo" colspan="8">'
+        "Sample trip</td></tr>"
+    ) in html
+
+
+def test_counterpart_notes_are_footer_lines_labelled_with_the_account():
+    body = """2026-01-01 * "" "Sample trip"
+  Assets:Vehicle:Odometer  -1,000 KM
+  Assets:Vehicle:Odometer   1,012 KM
+  Equity:Odometer                    ; balancing entry"""
+    html = render_register(parse_block(body))
+    assert (
+        '<tr class="bc-txn-footer"><td class="bc-col-memo" colspan="8">'
+        "Equity:Odometer: balancing entry</td></tr>"
+    ) in html
+
+
+def test_without_notes_the_narration_stays_in_the_memo_cell():
+    body = """2024-01-02 * "Shop" "Books"
+  Liabilities:Card  -20 USD
+  Expenses:Books    20 USD"""
+    html = render_register(parse_block(body))
+    assert 'rowspan="1">Books</td>' in html
+    assert "bc-txn-footer" not in html
+
+
 def test_break_account_adds_zero_width_space_after_each_colon():
     assert break_account("Expenses:Travel:Food") == "Expenses:\u200bTravel:\u200bFood"
 
