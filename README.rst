@@ -1,10 +1,11 @@
 minchin.md-it.beancount
-========================
+=======================
 
-A Markdown-It-Py plugin that draws ``beancount`` (or ``bean``) fenced blocks as
-checkbook-style registers. It is the Pelican-side counterpart of the Obsidian
-plugin `beancount-register <https://github.com/MinchinWeb/obsidian-beancount-register>`_,
-and it renders the same layout and class names.
+A Markdown-It-Py plugin that renders ``beancount`` (or ``bean``) fenced blocks
+as checkbook-style registers. It serve as the Pelican-side counterpart of the
+Obsidian plugin `beancount-register
+<https://github.com/minchinweb/obsidian-beancount-register>`_, and it renders
+the same layout and class names, but depends on neither Pelican or Obsidian.
 
 .. code-block:: markdown
 
@@ -17,19 +18,22 @@ and it renders the same layout and class names.
 Use with Pelican
 ----------------
 
-Add the plugin to the CommonMark reader's extensions in ``pelicanconf.py``:
+Add the plugin to the `CommonMark reader
+<https://github.com/minchinweb/minchin.pelican.readers.commonmark>`_'s
+extensions in your ``pelicanconf.py``:
 
 .. code-block:: python
+
+   # pelicanconf.py
 
    import minchin.md_it.beancount
 
    COMMONMARK["extensions"].append(minchin.md_it.beancount.beancount_plugin)
 
-Add the stylesheet rules from ``sample/beancount-register.css`` to your theme.
-For Seafoam, that means a LESS file in ``css_src/less/`` imported from
-``bootstrap.seafoam.less``.
+Add the stylesheet rules from ``css/beancount-register.css`` to your theme.
 
-How it works
+
+How it Works
 ------------
 
 - Each entry is parsed with the official ``beancount`` package. Missing amounts
@@ -37,9 +41,9 @@ How it works
   is the negative of the others.
 - A register is drawn for each account the transactions share. Ties go to
   Assets or Liabilities. The title bar shows the account and, when the amounts
-  share one, the currency.
-- Negative amounts are shown as Debit and positive amounts as Credit. This is
-  the bank-statement convention, not the double-entry asset one.
+  share one currency, the currency.
+- Negative amounts are shown as Debit and positive amounts as Credit, following
+  the bank-statement convention.
 - Entries that do not parse are listed under "Not shown in the register", and
   the rest of the block still renders.
 
@@ -49,9 +53,13 @@ Limits
 - The Balance column is present but empty.
 - Beancount directives other than transactions (``open``, ``balance``, ...) are
   not drawn.
-- The optional Pygments lexer for Beancount (``pygments-beancount``) is not
-  used: register blocks are replaced before highlighting, so it only matters
-  for other code blocks.
+
+Other Options
+-------------
+
+- there is a Pygments lexer (`beancount-pygments-lexer
+  <https://github.com/aumayr/beancount-pygments-lexer>`_) if you'd rather see
+  the raw ledger data.
 
 Licence
 -------

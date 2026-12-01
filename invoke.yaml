@@ -3,9 +3,15 @@ releaser:
     pypi_name: minchin.md-it.beancount
     here: .
     docs: none
-    test: none
+    test: minchin/md_it/beancount/tests
     source: minchin
     changelog: CHANGELOG.rst
     version: minchin/md_it/beancount/__init__.py
-    test_command: none
+    test_command: pytest
     version_bump: none
+    extra_packages:
+        test:
+          - markdown-it-py
+          - mdurl
+          - setuptools
+          - wheel

@@ -1,10 +1,8 @@
 /*
- * Register styles for Pelican / Seafoam.
+ * Register styles for Pelican.
  *
  * Same class names as the Obsidian plugin, so the layout matches. Colours are
- * plain values with a custom property per colour, so they are easy to point at
- * the Seafoam palette. Plain CSS is also valid LESS, so this can be dropped
- * into css_src/less/ and imported from bootstrap.seafoam.less.
+ * plain values with a custom property per colour.
  */
 
 .bc-block {

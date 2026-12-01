@@ -1,6 +1,7 @@
 # Copyright (c) 2026 William Minchin
 """
-Markdown-It plugin that draws ``beancount`` / ``bean`` fenced blocks as registers.
+Markdown-It plugin that draws ``beancount`` / ``bean`` fenced blocks as
+checkbook-style registers.
 
 The block is replaced before the renderer sees it, so the reader's own fence
 renderer (which would syntax-highlight the code) never runs for these blocks.
@@ -37,5 +38,5 @@ def _registers_rule(state: StateCore) -> None:
 
 
 def beancount_plugin(md: MarkdownIt) -> None:
-    """Adds beancount register rendering to a MarkdownIt instance."""
+    """Adds beancount register rendering to a Markdown-It instance."""
     md.core.ruler.after("block", "beancount_registers", _registers_rule)
