@@ -11,6 +11,7 @@ releaser:
     version_bump: none
     extra_packages:
         test:
+          - beancount
           - markdown-it-py
           - mdurl
           - setuptools
