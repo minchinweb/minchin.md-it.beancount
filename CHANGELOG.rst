@@ -2,10 +2,10 @@
 Changelog
 =========
 
-
+- :release:`1.0.1 <2026-11-30>`
 - :bug:`-` Draw every posting on the register account with its own row and
   amount. Before, only the first was drawn.
-- :feature:`-` Show each posting's ``;`` comment as its note in the Memo column.
+- :bug:`-` Show each posting's ``;`` comment as its note in the Memo column.
   When a transaction has notes, its narration moves to a footer row under its
   rows, and notes on other accounts are listed there, labelled with the account.
 - :release:`1.0.0 <2026-11-30>`

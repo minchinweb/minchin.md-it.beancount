@@ -8,7 +8,7 @@ __all__ = ("beancount_plugin",)
 
 __title__ = "minchin.md-it.beancount"
 __tagline__ = "Beancount fenced blocks as checkbook-style registers, for Markdown-It-Py"
-__version__ = "1.0.1-dev"
+__version__ = "1.0.1"
 __author__ = "William Minchin"
 __email__ = "w_minchin@hotmail.com"
 __license__ = "MIT"
